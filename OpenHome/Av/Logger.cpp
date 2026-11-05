@@ -63,7 +63,7 @@ void LoggerSerial::HandleShellCommand(Brn /*aCommand*/, const std::vector<Brn>& 
         iPassThru.store(false);
     }
     else {
-        aResponse.Write(Brn("Unexpected level name for command \'debug\': "));
+        aResponse.Write(Brn("Unexpected argument for command \'serial\': "));
         aResponse.Write(aArgs[0]);
         aResponse.Write(Brn("\n"));
     }
