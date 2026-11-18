@@ -70,6 +70,7 @@ Product::Product(Environment& aEnv, Net::DvDeviceStandard& aDevice, IReadStore& 
     , iStandby(true)
     , iAutoPlay(false)
     , iCurrentSource(kCurrentSourceNone)
+    , iReceiverSenderLock("PRDM3")
     , iReceiverSenderAttached(false)
     , iSourceXmlChangeCount(0)
     , iConfigStartupSource(nullptr)
@@ -127,13 +128,17 @@ void Product::AddObserver(IProductObserver& aObserver)
 
 void Product::SetReceiverSender(TBool aAttached)
 {
-    iLock.Wait();
+    iReceiverSenderLock.Wait(); // not iLock: the receiver is activated with that held
     const TBool changed = (iReceiverSenderAttached != aAttached);
     iReceiverSenderAttached = aAttached;
-    iLock.Signal();
+    iReceiverSenderLock.Signal();
     if (changed) {
-        AutoMutex amx(iObserverLock);
-        for (auto observer : iObservers) {
+        /* Called as a side effect of activating the receiver, which can itself be happening inside an observer
+           notification with iObserverLock held: take a copy and notify without the lock. */
+        iObserverLock.Wait();
+        std::vector<IProductObserver*> observers(iObservers);
+        iObserverLock.Signal();
+        for (auto observer : observers) {
             observer->ReceiverSenderChanged(aAttached);
         }
     }
@@ -141,7 +146,7 @@ void Product::SetReceiverSender(TBool aAttached)
 
 TBool Product::ReceiverSenderAttached() const
 {
-    AutoMutex a(iLock);
+    AutoMutex a(iReceiverSenderLock);
     return iReceiverSenderAttached;
 }
 

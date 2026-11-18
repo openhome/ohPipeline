@@ -202,7 +202,8 @@ private:
     TBool iAutoPlay;
     StoreText* iLastSelectedSource;
     TUint iCurrentSource;
-    TBool iReceiverSenderAttached; // guarded by iLock
+    mutable Mutex iReceiverSenderLock;
+    TBool iReceiverSenderAttached; // guarded by iReceiverSenderLock
     TUint iSourceXmlChangeCount; // FIXME - isn't updated when source names/visibility change
     Configuration::ConfigText* iConfigProductRoom;
     Configuration::ConfigText* iConfigProductName;
