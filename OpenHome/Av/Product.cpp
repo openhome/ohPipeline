@@ -70,6 +70,7 @@ Product::Product(Environment& aEnv, Net::DvDeviceStandard& aDevice, IReadStore& 
     , iStandby(true)
     , iAutoPlay(false)
     , iCurrentSource(kCurrentSourceNone)
+    , iReceiverSenderAttached(false)
     , iSourceXmlChangeCount(0)
     , iConfigStartupSource(nullptr)
     , iListenerIdStartupSource(IConfigManager::kSubscriptionIdInvalid)
@@ -122,6 +123,26 @@ void Product::AddObserver(IProductObserver& aObserver)
 {
     AutoMutex amx(iObserverLock);
     iObservers.push_back(&aObserver);
+}
+
+void Product::SetReceiverSender(TBool aAttached)
+{
+    iLock.Wait();
+    const TBool changed = (iReceiverSenderAttached != aAttached);
+    iReceiverSenderAttached = aAttached;
+    iLock.Signal();
+    if (changed) {
+        AutoMutex amx(iObserverLock);
+        for (auto observer : iObservers) {
+            observer->ReceiverSenderChanged(aAttached);
+        }
+    }
+}
+
+TBool Product::ReceiverSenderAttached() const
+{
+    AutoMutex a(iLock);
+    return iReceiverSenderAttached;
 }
 
 void Product::AddAttributesObserver(IProductAttributesObserver& aObserver)
