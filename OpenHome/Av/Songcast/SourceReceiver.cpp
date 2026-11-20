@@ -89,6 +89,7 @@ private:
     Mutex iActivationLock;
     Mutex iUriLock;
     Environment& iEnv;
+    Product& iMediaProduct;
     ThreadFunctor* iZoneChangeThread;
     ZoneHandler* iZoneHandler;
     ProviderReceiver* iProviderReceiver;
@@ -200,6 +201,7 @@ SourceReceiver::SourceReceiver(IMediaPlayer& aMediaPlayer,
     , iActivationLock("SRX2")
     , iUriLock("SRX3")
     , iEnv(aMediaPlayer.Env())
+    , iMediaProduct(aMediaPlayer.Product())
     , iTrackId(Track::kIdNone)
     , iPlaying(false)
     , iQuit(false)
@@ -254,6 +256,11 @@ void SourceReceiver::Activate(TBool aAutoPlay, TBool aPrefetchAllowed)
 {
     LOG(kSongcast, "SourceReceiver::Activate()\n");
     SourceBase::Activate(aAutoPlay, aPrefetchAllowed);
+    {   // the sender restored from store at power up has not been reported yet
+        Media::BwsTrackUri uri;
+        iStoreUri->Get(uri);
+        iMediaProduct.SetReceiverSender(uri.Bytes() > 0);
+    }
     if (aPrefetchAllowed) {
         iPipeline.StopPrefetch(iUriProvider->Mode(), Track::kIdNone);
         if (aAutoPlay) {
@@ -395,6 +402,7 @@ void SourceReceiver::SetSender(const Brx& aUri, const Brx& aMetadata)
     }
     iStoreUri->Set(aUri);
     iStoreMetadata->Set(aMetadata);
+    iMediaProduct.SetReceiverSender(aUri.Bytes() > 0); // a zone is also set by uri, so this covers both kinds of sender
 }
 
 void SourceReceiver::SenderInfo(Bwx& aUri, Bwx& aMetadata)

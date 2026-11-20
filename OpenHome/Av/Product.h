@@ -74,6 +74,11 @@ public:
     virtual void SourceIndexChanged() = 0;
     virtual void SourceXmlChanged() = 0;
     virtual void ProductUrisChanged() = 0; // only useful while we're limited to a single adapter
+    /*
+     * The Songcast receiver source has gained or lost a sender (i.e. this product has been added to, or removed from,
+     * a Songcast group).  Reports changes only.  Called without any product lock held.
+     */
+    virtual void ReceiverSenderChanged(TBool /*aAttached*/) {}
 };
 
 class ConfigStartupSource : private INonCopyable
@@ -116,6 +121,12 @@ public:
             Configuration::IConfigInitialiser& aConfigInit, IPowerManager& aPowerManager);
     ~Product();
     void AddObserver(IProductObserver& aObserver);
+    /*
+     * For use by the Songcast receiver source.  Records whether it currently has a sender and, if that has changed,
+     * tells observers.
+     */
+    void SetReceiverSender(TBool aAttached);
+    TBool ReceiverSenderAttached() const;
     void AddAttributesObserver(IProductAttributesObserver& aObserver);
     void Start();
     void Stop();
@@ -191,6 +202,8 @@ private:
     TBool iAutoPlay;
     StoreText* iLastSelectedSource;
     TUint iCurrentSource;
+    mutable Mutex iReceiverSenderLock;
+    TBool iReceiverSenderAttached; // guarded by iReceiverSenderLock
     TUint iSourceXmlChangeCount; // FIXME - isn't updated when source names/visibility change
     Configuration::ConfigText* iConfigProductRoom;
     Configuration::ConfigText* iConfigProductName;
