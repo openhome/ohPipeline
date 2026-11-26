@@ -3,7 +3,7 @@
         "name": "ohNet",
         "type": "openhome",
         "platform-specific": true,
-        "version": "1.42.6245",
+        "version": "1.43.6371",
         "archive-suffix": "-${debugmode}",
         "main-dir": "${dest}${name}-${platform}-${debugmode}",
         "configure-args": [
@@ -83,7 +83,7 @@
     {
         "name": "libplatform",
         "type": "internal",
-        "version": "0.99.1453",
+        "version": "0.99.1465",
         "cross-check": false,
         "archive-suffix": "-${debugmode}",
         "platform-ignore": {
@@ -97,7 +97,7 @@
         "name": "libplatform-host",
         "real-name": "libplatform",
         "type": "internal",
-        "version": "0.99.1453",
+        "version": "0.99.1465",
         "cross-check": false,
         "platform-specific": false,
         "archive-filename": "${real-name}-${version}-${host-platform}-${debugmode}.tar.gz",
@@ -107,7 +107,7 @@
     {
         "name": "libosa",
         "type": "internal",
-        "version": "0.2.285",
+        "version": "0.2.287",
         "cross-check": false,
         "archive-suffix": "-Release",
         "platform-ignore": {
