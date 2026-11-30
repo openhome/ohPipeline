@@ -251,11 +251,20 @@ void SourceRadio::Fetch(const Brx& aUri, const Brx& aMetaData)
 void SourceRadio::FetchLocked(const Brx& aUri, const Brx& aMetaData)
 {
     ActivateIfNotActive();
-    if (iTrack == nullptr || iTrack->Uri() != aUri) {
+     
+    const TBool presetsMode = (iCurrentMode == iUriProviderPresets->Mode());
+    const Media::UriProvider* uriProvider = presetsMode
+                                          ? static_cast<const Media::UriProvider*>(iUriProviderPresets)
+                                          : static_cast<const Media::UriProvider*>(iUriProviderSingle);
+                                      
+    if (iTrack == nullptr
+        || iTrack->Uri() != aUri
+        || uriProvider->CurrentTrackId() != iTrack->Id()) // The same URI may be fetched via a different mode than the one iTrack was created for (e.g. SetChannel() with the URI of the current preset). The track must then be recreated in the current mode's UriProvider
+    {     
         if (iTrack != nullptr) {
             iTrack->RemoveRef();
         }
-        if (iCurrentMode == iUriProviderPresets->Mode()) {
+        if (presetsMode) {
             iTrack = iUriProviderPresets->SetTrack(aUri, aMetaData);
         }
         else {
