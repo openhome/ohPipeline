@@ -407,10 +407,21 @@ ProtocolStreamResult ProtocolQobuz::ProcessContent()
         iStarted = true;
     }
     iContentProcessor = iProtocolManager->GetAudioProcessor();
+
+    TUint64 iOffsetBefore = iOffset;
+
     auto res = iContentProcessor->Stream(*this, iTotalBytes);
     if (res == EProtocolStreamErrorRecoverable && !(iSeek || iStopped)) {
-        if (iQobuz->TryUpdateStreamUrl(*iQobuzTrack)) {
-            iUri.Replace(iQobuzTrack->Url());
+
+        TBool hasReadSomething = iOffsetBefore != iOffset;
+        if (hasReadSomething) {
+            if (iQobuz->TryUpdateStreamUrl(*iQobuzTrack)) {
+                iUri.Replace(iQobuzTrack->Url());
+            }
+        }
+        else {
+            LOG_ERROR(kMedia, "ProtocolQobuz::ProcessContent - Read nothing from last request. Likely Qobuz server terminated our connection. Track will not play.\n");
+            res = EProtocolStreamErrorUnrecoverable;
         }
     }
     return res;
